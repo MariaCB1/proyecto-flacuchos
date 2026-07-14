@@ -16,11 +16,13 @@ const animalController = {
         tipo: req.query.tipo,
         tamano: req.query.tamano,
         busqueda: req.query.busqueda,
-        orden: req.query.orden
+        orden: req.query.orden,
+        page: req.query.page,
+        limit: req.query.limit
       };
       
-      const animales = await animalService.getAnimales(filtros);
-      res.json(animales);
+      const resultado = await animalService.getAnimales(filtros);
+      res.json(resultado);
     } catch (error) {
       next(error);
     }

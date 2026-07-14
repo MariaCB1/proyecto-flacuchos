@@ -1,9 +1,11 @@
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import styles from './PoliticaPrivacidad.module.css';
 
 export default function PoliticaPrivacidad() {
     return (
         <>
+            <SEO title="Política de Privacidad" description="Política de privacidad de la Protectora Flacuchos. Conoce cómo tratamos tus datos personales y tus derechos RGPD." path="/politica-privacidad" />
             <PageHeader
                 title="Política de Privacidad"
                 subtitle="Protección de datos personales"

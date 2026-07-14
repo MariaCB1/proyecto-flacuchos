@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { noticiaApi } from '../api/api';
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import { formatDate } from '../utils/dateUtils';
 import styles from './Noticias.module.css';
 
@@ -317,6 +318,7 @@ function Noticias() {
 
   return (
     <>
+      <SEO title="Noticias" description="Últimas noticias y novedades de la Protectora Flacuchos. Historias de rescate, adopciones y eventos solidarios en Baena." path="/noticias" />
       <PageHeader title="Noticias" subtitle="Historias de rescate y adopción que nos alegran el corazón" variant="news" />
 
       <section className={styles.news}>

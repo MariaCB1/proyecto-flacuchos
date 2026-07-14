@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/api';
+import SEO from '../components/SEO';
 import styles from './LoginAuth.module.css';
 
 const LoginAuth = () => {
@@ -48,7 +49,9 @@ const LoginAuth = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <>
+      <SEO title="Iniciar Sesión" noindex />
+      <div className={styles.container}>
       <div className={styles.card}>
         <Link to="/" className={styles.backBtn}>
           <span className="material-symbols-outlined">arrow_back</span>
@@ -205,6 +208,7 @@ const LoginAuth = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import PageHeader from '../components/PageHeader';
 import SocialLinks from '../components/SocialLinks';
+import SEO from '../components/SEO';
 import { contactoApi } from '../api/api';
 import styles from './Contacto.module.css';
 
@@ -62,6 +63,7 @@ function Contacto() {
 
     return (
         <>
+            <SEO title="Contacto" description="Ponte en contacto con la Protectora Flacuchos. Escríbenos por email, redes sociales o a través de nuestro formulario de contacto." path="/contacto" />
             <PageHeader title="Contacto" subtitle="Estamos aquí para ayudarte" variant="contact" />
 
             <section className={styles.contact}>

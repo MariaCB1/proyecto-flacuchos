@@ -4,7 +4,10 @@ const animalController = require('../controllers/animal.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
 const { roleMiddleware } = require('../middlewares/role.middleware');
 
-router.get('/animales', animalController.getAnimales);
+router.get('/animales', (req, res, next) => {
+  res.set('Cache-Control', 'public, max-age=300, s-maxage=600');
+  next();
+}, animalController.getAnimales);
 router.get('/animales/todos', authMiddleware, roleMiddleware('admin'), animalController.getAllAnimalesAdmin);
 router.get('/animales/:id', animalController.getAnimalById);
 
