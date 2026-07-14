@@ -476,6 +476,45 @@
     }
 }
 
+.loadMoreContainer {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.loadMoreBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 32px;
+    background: var(--white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.loadMoreBtn:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+}
+
+.loadMoreBtn .material-symbols-outlined {
+    font-size: 24px;
+}
+
+.allLoaded {
+    text-align: center;
+    margin-top: 25px;
+    color: var(--gray);
+    font-size: 0.9rem;
+}
+
 .addAnimalBar {
     display: flex;
     justify-content: center;

@@ -171,7 +171,9 @@ export const animalApi = {
     if (filtros.tamano) params.append('tamano', filtros.tamano);
     if (filtros.busqueda) params.append('busqueda', filtros.busqueda);
     if (filtros.orden) params.append('orden', filtros.orden);
-    
+    if (filtros.page) params.append('page', filtros.page);
+    if (filtros.limit) params.append('limit', filtros.limit);
+
     const queryString = params.toString();
     const endpoint = queryString ? `/animales?${queryString}` : '/animales';
     return api.get(endpoint);

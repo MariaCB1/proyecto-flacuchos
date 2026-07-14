@@ -1,9 +1,11 @@
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import styles from './AvisoLegal.module.css';
 
 export default function AvisoLegal() {
     return (
         <>
+            <SEO title="Aviso Legal" description="Información legal de la Protectora de Animales Flacuchos. Datos identificativos, condiciones de uso y propiedad intelectual." path="/aviso-legal" />
             <PageHeader
                 title="Aviso Legal"
                 subtitle="Información legal sobre la Protectora de Animales Flacuchos"

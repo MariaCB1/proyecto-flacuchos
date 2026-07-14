@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { contactoApi } from '../api/api';
 import PageHeader from '../components/PageHeader';
 import Donacion from '../components/Donacion';
+import SEO from '../components/SEO';
 import styles from './ComoAyudar.module.css';
 
 const SECTIONS = [
@@ -308,6 +309,7 @@ function ComoAyudar() {
 
     return (
         <>
+            <SEO title="Cómo Ayudar" description="Descubre todas las formas de ayudar a la Protectora Flacuchos: adopción, acogida, apadrinamiento, donaciones, voluntariado y hacerte socio." path="/como-ayudar" />
             <PageHeader 
                 title="Cómo Ayudar" 
                 subtitle="La protectora se puede ayudar de muchas formas, cada gesto por pequeño que sea ayuda a cambiar la vida de perros y gatos." 

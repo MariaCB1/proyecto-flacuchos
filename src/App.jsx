@@ -1,8 +1,10 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import SEO from './components/SEO';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import EmailVerificationRoute from './components/EmailVerificationRoute';
@@ -44,6 +46,28 @@ function Loading() {
     return <div style={{ padding: '100px', textAlign: 'center' }}>Cargando...</div>;
 }
 
+const NOINDEX_PATHS = [
+  '/registro', '/recuperar', '/verificar',
+  '/socio', '/apadrinar', '/voluntario',
+  '/perfil', '/notificaciones',
+  '/admin/solicitudes', '/admin/inscripciones', '/admin/ayudas', '/admin/voluntarios'
+];
+
+const PATH_TITLES = {
+  '/registro': 'Registro',
+  '/recuperar': 'Recuperar Contraseña',
+  '/verificar': 'Verificar Email',
+  '/socio': 'Hacerse Socio',
+  '/apadrinar': 'Apadrinar',
+  '/voluntario': 'Voluntariado',
+  '/perfil': 'Mi Perfil',
+  '/notificaciones': 'Notificaciones',
+  '/admin/solicitudes': 'Administrar Solicitudes',
+  '/admin/inscripciones': 'Administrar Inscripciones',
+  '/admin/ayudas': 'Panel de Ayudas',
+  '/admin/voluntarios': 'Administrar Voluntarios',
+};
+
 function AppContent() {
   const location = useLocation();
   const isAuthPage = useMemo(() => 
@@ -51,8 +75,18 @@ function AppContent() {
     [location.pathname]
   );
 
+  const isNoindex = NOINDEX_PATHS.includes(location.pathname) ||
+    location.pathname.startsWith('/adopcion/') ||
+    location.pathname === '/acogida' ||
+    (location.pathname.startsWith('/admin/') && !['/admin/solicitudes', '/admin/inscripciones', '/admin/ayudas', '/admin/voluntarios'].includes(location.pathname));
+
   return (
     <>
+      <SEO
+        title={PATH_TITLES[location.pathname]}
+        path={location.pathname}
+        noindex={isNoindex}
+      />
       {!isAuthPage && <Header />}
       <main>
         <Suspense fallback={<Loading />}>
@@ -159,11 +193,13 @@ function AppContent() {
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <AppContent />
-      </Router>
-    </AuthProvider>
+    <HelmetProvider>
+      <AuthProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </AuthProvider>
+    </HelmetProvider>
   );
 }
 

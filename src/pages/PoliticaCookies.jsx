@@ -1,9 +1,11 @@
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import styles from './PoliticaCookies.module.css';
 
 export default function PoliticaCookies() {
     return (
         <>
+            <SEO title="Política de Cookies" description="Política de cookies de la Protectora Flacuchos. Información sobre el uso de cookies en nuestro sitio web." path="/politica-cookies" />
             <PageHeader
                 title="Política de Cookies"
                 subtitle="Información sobre el uso de cookies en nuestra web"
