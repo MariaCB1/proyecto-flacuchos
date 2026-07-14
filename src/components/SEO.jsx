@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 
 const SITE_URL = 'https://www.flacuchosbaena.com';
-const DEFAULT_IMAGE = `${SITE_URL}/img/portada.png`;
+const DEFAULT_IMAGE = `${SITE_URL}/img/logo.png`;
 const DEFAULT_TITLE = 'Flacuchos - Protectora de Animales | Adopción y Rescate en Baena';
 const DEFAULT_DESC = 'Protectora de animales sin ánimo de lucro en Baena (Córdoba). Más de 150 animales rescatados desde 2019. Adopta perros y gatos, hazte socio, voluntario o colabora con donaciones.';
 
