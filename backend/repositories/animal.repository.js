@@ -2,7 +2,56 @@ const { query } = require('../config/db');
 
 const animalRepository = {
   async getAll(filtros = {}) {
-    let sql = `SELECT a.*,
+    const page = Math.max(1, parseInt(filtros.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(filtros.limit) || 20));
+    const offset = (page - 1) * limit;
+
+    let whereClauses = [];
+    const values = [];
+    let paramIndex = 1;
+
+    if (filtros.estado) {
+      whereClauses.push(`estado = $${paramIndex++}`);
+      values.push(filtros.estado);
+    } else {
+      whereClauses.push(`estado = 'disponible'`);
+    }
+
+    if (filtros.urgente === 'true') {
+      whereClauses.push(`urgente = true`);
+    }
+
+    if (filtros.tipo) {
+      whereClauses.push(`especie = $${paramIndex++}`);
+      values.push(filtros.tipo);
+    }
+
+    if (filtros.tamano) {
+      whereClauses.push(`tamano = $${paramIndex++}`);
+      values.push(filtros.tamano);
+    }
+
+    if (filtros.busqueda) {
+      whereClauses.push(`nombre ILIKE $${paramIndex++}`);
+      values.push(`%${filtros.busqueda}%`);
+    }
+
+    const whereSQL = whereClauses.length > 0 ? 'WHERE ' + whereClauses.join(' AND ') : '';
+
+    let orderSQL;
+    if (filtros.orden === 'antiguos') {
+      orderSQL = ' ORDER BY created_at ASC';
+    } else {
+      orderSQL = ' ORDER BY created_at DESC';
+    }
+
+    const countResult = await query(
+      `SELECT COUNT(*) FROM animales ${whereSQL}`,
+      values
+    );
+    const total = parseInt(countResult.rows[0].count);
+
+    const selectSql = `SELECT a.*,
       COALESCE(
         (SELECT json_agg(
           json_build_object(
@@ -15,44 +64,11 @@ const animalRepository = {
         WHERE ap.animal_id = a.id AND ap.estado = 'active'),
         '[]'::json
       ) as padrinos
-      FROM animales a WHERE 1=1`;
-    const values = [];
-    let paramIndex = 1;
+      FROM animales a ${whereSQL}${orderSQL}
+      LIMIT $${paramIndex++} OFFSET $${paramIndex++}`;
 
-    if (filtros.estado) {
-      sql += ` AND estado = $${paramIndex++}`;
-      values.push(filtros.estado);
-    } else {
-      sql += ` AND estado = 'disponible'`;
-    }
-
-    if (filtros.urgente === 'true') {
-      sql += ` AND urgente = true`;
-    }
-
-    if (filtros.tipo) {
-      sql += ` AND especie = $${paramIndex++}`;
-      values.push(filtros.tipo);
-    }
-
-    if (filtros.tamano) {
-      sql += ` AND tamano = $${paramIndex++}`;
-      values.push(filtros.tamano);
-    }
-
-    if (filtros.busqueda) {
-      sql += ` AND nombre ILIKE $${paramIndex++}`;
-      values.push(`%${filtros.busqueda}%`);
-    }
-
-    if (filtros.orden === 'antiguos') {
-      sql += ' ORDER BY created_at ASC';
-    } else {
-      sql += ' ORDER BY created_at DESC';
-    }
-
-    const result = await query(sql, values);
-    return result.rows;
+    const result = await query(selectSql, [...values, limit, offset]);
+    return { animales: result.rows, total, page, limit };
   },
 
   async getById(id) {

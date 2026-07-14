@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /registro
+Disallow: /recuperar
+Disallow: /verificar
+Disallow: /perfil
+Disallow: /notificaciones
+Disallow: /adopcion/
+Disallow: /socio
+Disallow: /apadrinar
+Disallow: /voluntario
+Disallow: /acogida
+Disallow: /admin/
+
+Sitemap: https://www.flacuchosbaena.com/sitemap.xml

@@ -483,6 +483,9 @@ CREATE INDEX IF NOT EXISTS idx_cobros_apadrinamiento ON cobros_apadrinamiento(ap
 CREATE INDEX IF NOT EXISTS idx_voluntarios_usuario ON voluntarios(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_voluntarios_created_at ON voluntarios(created_at);
 
+CREATE INDEX IF NOT EXISTS idx_animales_estado_created ON animales(estado, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_apadrinamientos_animal_estado ON apadrinamientos(animal_id, estado);
+
 -- ============================================
 -- FUNCIONES Y TRIGGERS
 -- ============================================

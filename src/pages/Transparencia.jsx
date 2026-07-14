@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { transparenciaApi } from '../api/api';
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import styles from './Transparencia.module.css';
 
 const tabsConfig = [
@@ -203,6 +204,7 @@ function Transparencia() {
 
     return (
         <>
+            <SEO title="Transparencia" description="Conoce nuestras cuentas, estatutos, memorias anuales y justificantes de gastos. Flacuchos es una asociación transparente y comprometida." path="/transparencia" />
             <PageHeader title="Transparencia" subtitle="Somos una asociación transparente y comprometida" variant="transparency" />
 
             <section className={styles.transparency}>

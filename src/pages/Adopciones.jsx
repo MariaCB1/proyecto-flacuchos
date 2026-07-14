@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { animalApi } from '../api/api';
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import styles from './Adopciones.module.css';
 
 const getImageGradient = (imageUrl) => {
@@ -54,16 +55,23 @@ const getImageGradient = (imageUrl) => {
   });
 };
 
+const DEFAULT_GRADIENT = 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%)';
+const LIMIT = 20;
+
 function Adopciones() {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   
   const [animales, setAnimales] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [cargandoMas, setCargandoMas] = useState(false);
   const [error, setError] = useState(null);
   const [gradientCache, setGradientCache] = useState({});
   const [misSolicitudes, setMisSolicitudes] = useState([]);
-  
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+
   const [filtros, setFiltros] = useState({
     tipo: '',
     tamano: '',
@@ -87,8 +95,75 @@ function Adopciones() {
   const [imagenFile, setImagenFile] = useState(null);
   const [imagenPreview, setImagenPreview] = useState(null);
 
+  const fetchAnimales = useCallback(async (append = false) => {
+    try {
+      if (append) {
+        setCargandoMas(true);
+      } else {
+        setLoading(true);
+      }
+
+      const currentPage = append ? page + 1 : 1;
+      const data = await animalApi.getAnimales({ ...filtros, page: currentPage, limit: LIMIT });
+
+      const nuevosAnimales = data.animales || data;
+      const total = data.total || nuevosAnimales.length;
+
+      if (append) {
+        setAnimales(prev => {
+          const existentes = new Set(prev.map(a => a.id));
+          const soloNuevos = nuevosAnimales.filter(a => !existentes.has(a.id));
+          return [...prev, ...soloNuevos];
+        });
+        setPage(currentPage);
+      } else {
+        setAnimales(nuevosAnimales);
+        setPage(1);
+        setGradientCache({});
+      }
+
+      const totalAnimales = append ? (animales.length + nuevosAnimales.length) : nuevosAnimales.length;
+      setHasMore(totalAnimales < total);
+      setTotalCount(total);
+      setError(null);
+
+      if (!append) {
+        const initialGradients = {};
+        nuevosAnimales.forEach(animal => {
+          initialGradients[animal.id] = DEFAULT_GRADIENT;
+        });
+        setGradientCache(initialGradients);
+      } else {
+        setGradientCache(prev => {
+          const updated = { ...prev };
+          nuevosAnimales.forEach(animal => {
+            updated[animal.id] = DEFAULT_GRADIENT;
+          });
+          return updated;
+        });
+      }
+
+      nuevosAnimales.forEach(animal => {
+        if (animal.imagen_url) {
+          getImageGradient(animal.imagen_url).then(gradient => {
+            if (gradient) {
+              setGradientCache(prev => ({ ...prev, [animal.id]: gradient }));
+            }
+          });
+        }
+      });
+    } catch (err) {
+      console.error('Error fetching animales:', err);
+      setError('Error al cargar los animales');
+      if (!append) setAnimales([]);
+    } finally {
+      setLoading(false);
+      setCargandoMas(false);
+    }
+  }, [filtros, page, animales.length]);
+
   useEffect(() => {
-    fetchAnimales();
+    fetchAnimales(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filtros.tipo, filtros.tamano, filtros.urgente, filtros.busqueda, filtros.orden]);
 
@@ -98,29 +173,8 @@ function Adopciones() {
     }
   }, [isAuthenticated, user]);
 
-  const fetchAnimales = async () => {
-    try {
-      setLoading(true);
-      const data = await animalApi.getAnimales(filtros);
-      
-      const gradients = {};
-      await Promise.all(data.map(async (animal) => {
-        if (animal.imagen_url) {
-          const gradient = await getImageGradient(animal.imagen_url);
-          gradients[animal.id] = gradient;
-        }
-      }));
-      
-      setGradientCache(gradients);
-      setAnimales(data);
-      setError(null);
-    } catch (err) {
-      console.error('Error fetching animales:', err);
-      setError('Error al cargar los animales');
-      setAnimales([]);
-    } finally {
-      setLoading(false);
-    }
+  const handleCargarMas = () => {
+    fetchAnimales(true);
   };
 
   const tieneSolicitudParaAnimal = (animalId) => {
@@ -182,7 +236,7 @@ function Adopciones() {
     try {
       await animalApi.deleteAnimal(animalId);
       alert('Animal eliminado');
-      fetchAnimales();
+      fetchAnimales(false);
     } catch (err) {
       alert(err.message);
     }
@@ -228,7 +282,7 @@ function Adopciones() {
       });
       setImagenFile(null);
       setImagenPreview(null);
-      fetchAnimales();
+      fetchAnimales(false);
     } catch (err) {
       alert(err.message);
     }
@@ -238,6 +292,7 @@ function Adopciones() {
 
   return (
     <>
+      <SEO title="Adopciones" description="Conoce a nuestros perros y gatos en adopción. Encuentra a tu nuevo mejor amigo y dale una segunda oportunidad." path="/adopciones" />
       <PageHeader title="Adopciones" subtitle="Encuentra a tu nuevo mejor amigo" />
 
       <section className={styles.adoption}>
@@ -325,17 +380,17 @@ function Adopciones() {
           ) : (
             <>
               <p className={styles.resultsCount}>
-                {animales.length} animal{animales.length !== 1 ? 'es' : ''} encontrado{animales.length !== 1 ? 's' : ''}
+                Mostrando {animales.length} de {totalCount} animal{totalCount !== 1 ? 'es' : ''}
               </p>
               <div className={styles.petsGrid}>
                 {animales.map(animal => (
                   <div key={animal.id} className={styles.petCard}>
                     <div 
                       className={styles.petImage}
-                      style={{ background: gradientCache[animal.id] || 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%)' }}
+                      style={{ background: gradientCache[animal.id] || DEFAULT_GRADIENT }}
                     >
                       {animal.imagen_url ? (
-                        <img src={animal.imagen_url} alt={animal.nombre} />
+                        <img src={animal.imagen_url} alt={animal.nombre} loading="lazy" decoding="async" />
                       ) : (
                         <span className={styles.petEmoji}><span className="material-symbols-outlined">pets</span></span>
                       )}
@@ -362,6 +417,9 @@ function Adopciones() {
                       <div className={styles.petInfo}>
                         <span><span className="material-symbols-outlined">cake</span> {animal.edad}</span>
                         <span><span className="material-symbols-outlined">straighten</span> {animal.tamano}</span>
+                        {animal.peso && (
+                          <span><span className="material-symbols-outlined">monitor_weight</span> {animal.peso} kg</span>
+                        )}
                       </div>
                       {animal.caracter && (
                         <div className={styles.petCharacter}>
@@ -400,24 +458,39 @@ function Adopciones() {
                     </div>
                   </div>
                 ))}
-            </div>
-
-            {isAdmin && (
-              <div className={styles.addAnimalBar}>
-                <button onClick={() => {
-                  setEditingAnimalId(null);
-                  setAnimalForm({ nombre: '', especie: 'perro', edad: '', tamano: 'mediano', caracter: '', salud: '', imagen_url: '', peso: '', urgente: false });
-                  setImagenFile(null);
-                  setImagenPreview(null);
-                  setShowAnimalModal(true);
-                }} className={styles.addAnimalBtn}>
-                  <span className="material-symbols-outlined">add</span>
-                  Agregar nuevo animal
-                </button>
               </div>
-            )}
-          </>
-        )}
+
+              {hasMore && !cargandoMas && (
+                <div className={styles.loadMoreContainer}>
+                  <button onClick={handleCargarMas} className={styles.loadMoreBtn}>
+                    <span className="material-symbols-outlined">expand_more</span>
+                    Cargar más animales
+                  </button>
+                </div>
+              )}
+              {cargandoMas && (
+                <div className={styles.loading}>Cargando más animales...</div>
+              )}
+              {!hasMore && animales.length > 0 && (
+                <p className={styles.allLoaded}>Has visto todos los animales</p>
+              )}
+
+              {isAdmin && (
+                <div className={styles.addAnimalBar}>
+                  <button onClick={() => {
+                    setEditingAnimalId(null);
+                    setAnimalForm({ nombre: '', especie: 'perro', edad: '', tamano: 'mediano', caracter: '', salud: '', imagen_url: '', peso: '', urgente: false });
+                    setImagenFile(null);
+                    setImagenPreview(null);
+                    setShowAnimalModal(true);
+                  }} className={styles.addAnimalBtn}>
+                    <span className="material-symbols-outlined">add</span>
+                    Agregar nuevo animal
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </section>
 

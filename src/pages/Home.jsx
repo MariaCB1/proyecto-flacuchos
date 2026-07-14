@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import CookieConsent from '../components/CookieConsent';
+import SEO from '../components/SEO';
 import styles from './Home.module.css';
 
 function Home() {
@@ -26,6 +27,7 @@ function Home() {
 
     return (
         <>
+            <SEO />
             <section className={styles.hero}>
                 <div className="container">
                     <div className={styles.heroContent}>

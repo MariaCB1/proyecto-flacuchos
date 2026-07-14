@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SEO from '../components/SEO';
 import styles from './ErrorPage.module.css';
 
 const icons = {
@@ -46,7 +47,9 @@ function ErrorPage({ code, title, message }) {
     const icon = icons[code] || icons[404];
 
     return (
-        <div className={styles.container}>
+        <>
+            <SEO title={title} path={`/${code}`} noindex />
+            <div className={styles.container}>
             <div className={styles.content}>
                 <div className={styles.iconWrapper}>
                     {icon}
@@ -74,6 +77,7 @@ function ErrorPage({ code, title, message }) {
                 <div className={styles.circle3}></div>
             </div>
         </div>
+        </>
     );
 }
 

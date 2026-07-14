@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { eventosApi, inscripcionesApi } from '../api/api';
 import PageHeader from '../components/PageHeader';
+import SEO from '../components/SEO';
 import { formatDate, formatDateForInput, getCountdown, getDay, getMonthShort } from '../utils/dateUtils';
 import styles from './Eventos.module.css';
 
@@ -457,6 +458,7 @@ const showProximos = filtros.tipo === 'proximos' || filtros.tipo === 'todos';
 
   return (
     <>
+      <SEO title="Eventos" description="Participa en nuestros eventos solidarios. Mercadillos, rifas, sorteos y actividades para ayudar a los animales de Flacuchos en Baena." path="/eventos" />
       <PageHeader title="Eventos" subtitle="Únete a nuestras actividades solidarias" variant="events" />
 
       <section className={styles.events}>
